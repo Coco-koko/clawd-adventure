@@ -10,8 +10,8 @@
 <style>
 /*
 VOICE: cozy, playful pixel adventure, warm and forgiving
-IDEA: a pocket handheld whose screen is a side-scrolling storybook road home
-PICTURE: the live game itself, Clawd walking through four painted worlds to a lit little house
+IDEA: a pocket handheld whose screen is a side-scrolling storybook adventure
+PICTURE: the live game itself, Clawd running through nine themed stages, from the Anthropic office to the Levi-Strauss rainforest, each ending at a goal flag; tokens buy outfits and furniture for Clawd's home
 COLOUR and TYPE: Clawd orange page, deep indigo console, gold tokens; Noto Serif TC 900 + Silkscreen digits
 LAYOUT: thin HUD row, game screen filling the space, big thumb buttons below (overlaid in landscape)
 */
@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <div class="stats">
         <div><span>Token</span><b id="enTk">0</b></div>
         <div><span>金星</span><b id="enSt">0/9</b></div>
-        <div><span>關卡</span><b>8/8</b></div>
+        <div><span>關卡</span><b id="enLv">9/9</b></div>
       </div>
       <p id="enMsg"></p>
       <button class="go" id="bHome4">回到地圖</button>
@@ -1189,8 +1189,8 @@ function clear(){state='clear';const i=cur.i,s=save.lv[i];save.bank+=P.coins;s.d
   $('clMsg').textContent=msg.join(' ');$('bNext').textContent='下一關：'+LV[i+1].name;show('ovClear')}
 function next(){if(state==='clear'&&cur.i<NL-1)begin(cur.i+1)}
 function ending(){state='end';const s=save.lv[NL-1];save.bank+=P.coins;s.done=true;s.tk=Math.max(s.tk,P.coins);s.st=s.st||P.star;if(!s.tm||tm<s.tm)s.tm=tm;save.end=true;persist();
-  let tk=0,tot=0,st=0;for(let i=0;i<NL;i++){tk+=save.lv[i].tk;tot+=countTok(i);if(save.lv[i].st)st++}
-  $('enTk').textContent=tk+'/'+tot;$('enSt').textContent=st+'/'+NL;$('enMsg').textContent=st===NL&&tk===tot?'全部收集完成，Clawd 是最厲害的冒險家！':'想挑戰全收集？打開地圖再去找找。';show('ovEnd')}
+  let tk=0,tot=0,st=0,lv=0;for(let i=0;i<NL;i++){tk+=save.lv[i].tk;tot+=countTok(i);if(save.lv[i].st)st++;if(save.lv[i].done)lv++}
+  $('enTk').textContent=tk+'/'+tot;$('enSt').textContent=st+'/'+NL;$('enLv').textContent=lv+'/'+NL;$('enMsg').textContent=st===NL&&tk===tot?'全部收集完成，Clawd 是最厲害的冒險家！':'想挑戰全收集？打開地圖再去找找。';show('ovEnd')}
 
 let wardMsg='';
 let wardFrom=null;
