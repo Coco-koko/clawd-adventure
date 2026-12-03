@@ -1110,20 +1110,23 @@ const MW=880;let MAPART=null;function mapArt(){if(MAPART)return MAPART;let h='';
   R(ox+8,ot-8,14,8,'#55626e');R(ox+48,ot-6,16,6,'#55626e');R(ox+10,ot-6,10,1,'#8592a3');R(ox+26,ot-14,1.5,14,'#55626e');
   R(ox,180,ow,20,'#36424d');R(ox+22,184,28,16,'#1a2329');R(ox+24,186,11,14,'#7ee0c3',' opacity=".55"');R(ox+37,186,11,14,'#7ee0c3',' opacity=".55"');
   R(ox+20,172,32,8,'#e8eef2',' stroke="#1a2329" stroke-width=".8"');h+='<text x="'+(ox+36)+'" y="178.3" text-anchor="middle" font-size="6" font-weight="900" fill="#1a2329">OpenAI</text>';
-  // Chappe hill
-  {h+='<path d="M614 200 Q648 152 690 128 Q730 112 760 120 L760 200 Z" fill="#8cc77a"/><path d="M640 200 Q690 160 760 150 L760 200 Z" fill="#a6d18f"/>';
+  // rainforest, back layer: the trees stand behind the hill
+  {h+='<path d="M740 200 Q752 120 790 104 Q830 88 880 96 L880 200 Z" fill="#2f6b3f"/>';
+   for(const [tx,tw] of [[770,6],[812,7],[858,6]]){R(tx,110,tw,90,'#5e3e22');R(tx,110,2,90,'#7a5232')}
+   for(const [cx,cy,rr,f] of [[762,118,22,'#3f8a4a'],[792,98,24,'#4f9a55'],[828,92,26,'#3f8a4a'],[866,98,24,'#4f9a55'],[778,112,12,'#6fbf62'],[842,100,13,'#6fbf62'],[872,112,10,'#6fbf62'],[808,104,9,'#8fd16e']])h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="'+f+'"/>';
+   for(const [vx,vl] of [[786,36],[800,24],[836,40],[850,28],[874,34]]){R(vx,112,1.5,vl,'#2a5a34');for(let q=6;q<vl;q+=8)R(vx-2,112+q,3,1.5,'#5fae5a')}
+   R(752,176,128,24,'#7fa86a');R(752,176,128,2,'#a8c88a');R(806,186,12,1.5,'#c8dca8');R(846,191,16,1.5,'#c8dca8');
+   h+='<path d="M748 176 Q756 168 768 172 L880 172 L880 178 L748 178 Z" fill="#4f8a3f"/>';
+}
+  // Chappe hill: its right slope comes down in front of the forest and forms the riverbank
+  {h+='<path d="M614 200 Q648 152 690 128 Q718 113 742 124 Q772 140 800 200 Z" fill="#8cc77a"/><path d="M640 200 Q690 160 740 152 Q766 158 786 200 Z" fill="#a6d18f"/>';
    for(let q=0;q<6;q++){const fx=660+q*16,fy=192-q*7;R(fx,fy-6,1.5,8,'#7a5236');R(fx-6,fy-4,14,1.2,'#7a5236')}
    const tx=716,ty=118;R(tx-1.5,ty-46,3,46,'#6e4e2e');h+='<path d="M'+(tx-9)+' '+ty+' L'+(tx-2)+' '+(ty-40)+' L'+(tx+2)+' '+(ty-40)+' L'+(tx+9)+' '+ty+' Z" fill="#8a6a48"/>';R(tx-12,ty-2,24,4,'#6e4e2e');
    h+='<g transform="translate('+tx+' '+(ty-46)+')"><g><animateTransform attributeName="transform" type="rotate" values="-30;30;-30" dur="4s" repeatCount="indefinite"/><rect x="-22" y="-2" width="44" height="4" rx="1" fill="#5a3e26"/>'+
      '<g transform="translate(-21 0)"><rect x="-1.5" y="0" width="3" height="12" fill="#5a3e26"><animateTransform attributeName="transform" type="rotate" values="0;80;0" dur="2.6s" repeatCount="indefinite"/></rect></g>'+
      '<g transform="translate(21 0)"><rect x="-1.5" y="0" width="3" height="12" fill="#5a3e26"><animateTransform attributeName="transform" type="rotate" values="0;-80;0" dur="3.1s" repeatCount="indefinite"/></rect></g></g><circle r="3" fill="#d9b45a"/></g>'}
-  // rainforest
-  {h+='<path d="M740 200 Q752 120 790 104 Q830 88 880 96 L880 200 Z" fill="#2f6b3f"/>';
-   for(const [tx,tw] of [[770,6],[812,7],[858,6]]){R(tx,110,tw,90,'#5e3e22');R(tx,110,2,90,'#7a5232')}
-   for(const [cx,cy,rr,f] of [[762,118,22,'#3f8a4a'],[792,98,24,'#4f9a55'],[828,92,26,'#3f8a4a'],[866,98,24,'#4f9a55'],[778,112,12,'#6fbf62'],[842,100,13,'#6fbf62'],[872,112,10,'#6fbf62'],[808,104,9,'#8fd16e']])h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="'+f+'"/>';
-   for(const [vx,vl] of [[786,36],[800,24],[836,40],[850,28],[874,34]]){R(vx,112,1.5,vl,'#2a5a34');for(let q=6;q<vl;q+=8)R(vx-2,112+q,3,1.5,'#5fae5a')}
-   R(752,176,128,24,'#7fa86a');R(752,176,128,2,'#a8c88a');R(760,186,12,1.5,'#c8dca8');R(820,190,16,1.5,'#c8dca8');
-   h+='<path d="M748 176 Q756 168 768 172 L880 172 L880 178 L748 178 Z" fill="#4f8a3f"/>';
+  // rainforest, front layer: undergrowth spilling onto the slope, bridge, toucan
+  {for(const [cx,cy,rr,f] of [[764,141,6,'#3f8a4a'],[775,154,7,'#4f9a55'],[771,150,3.5,'#6fbf62'],[786,170,6,'#3f8a4a'],[783,167,3,'#8fd16e']])h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+rr+'" fill="'+f+'"/>';
    R(796,160,1.5,16,'#6e4626');R(846,160,1.5,16,'#6e4626');h+='<path d="M797 161 Q821 170 847 161" fill="none" stroke="#d8c08a" stroke-width="2"/><path d="M797 168 Q821 176 847 168" fill="none" stroke="#d8c08a" stroke-width="2"/>';
    for(let q=0;q<7;q++)R(800+q*6.2,168+Math.sin(Math.PI*(q+.5)/7)*3.6,5,3.5,'#b07a42');
    R(856,124,8,11,'#1e1a24');R(857,126,4,3,'#ffffff');R(864,126,9,4,'#ffc857');R(853,135,14,2,'#5e3e22');
