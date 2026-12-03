@@ -1047,7 +1047,7 @@ const SVG_SND='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v1
 function titleScreen(){state='title';clearInput();
   const n=nextLv()+1,open=save.lv.slice(0,save.un).some(l=>!l.done);$('bStart').textContent=!save.lv[0].done?'開始冒險':open?'打開地圖：'+LV[n-1].name:'打開冒險地圖';
   labels();loadLevel(n-1);show('ovTitle')}
-const MP=[[100,122],[100,58],[262,124],[329,164],[35,158],[180,146],[548,128],[690,150],[822,162]];let mapSel=0;
+const MP=[[38,122],[38,58],[114,124],[197,164],[271,158],[352,146],[548,128],[690,150],[822,162]];let mapSel=0;
 function mapScreen(sel){state='map';clearInput();if(cur==null||cur.i!==sel)loadLevel(sel);mapSel=sel;drawMap();show('ovMap');setTimeout(mapScroll,30)}
 const MW=880;let MAPART=null;function mapArt(){if(MAPART)return MAPART;let h='';const R=(x,y,w,ht,f,ex)=>h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+ht+'" fill="'+f+'"'+(ex||'')+'/>';
   h+='<defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3ec"/><stop offset=".75" stop-color="#ffe6cc"/></linearGradient>'+
@@ -1062,22 +1062,22 @@ const MW=880;let MAPART=null;function mapArt(){if(MAPART)return MAPART;let h='';
   x=4;k=0;while(x<MW){const w=18+(k*29%14),ht=26+(k*41%30);R(x,200-ht,w,ht,'#a8b9cc');R(x,200-ht,w,2,'#93a6bb');for(let yy=200-ht+6;yy<196;yy+=7)for(let xx=x+3;xx<x+w-3;xx+=6)R(xx,yy,3,3,(xx*yy+k)%5?'#c3d1df':'#fff1c9');x+=w+16+(k*13%20);k++}
   const tree=(tx,ty,s)=>{R(tx-1.2*s,ty-6*s,2.4*s,7*s,'#7a5236');h+='<circle cx="'+tx+'" cy="'+(ty-10*s)+'" r="'+7*s+'" fill="#4f9a3f"/><circle cx="'+(tx-3*s)+'" cy="'+(ty-12*s)+'" r="'+3.5*s+'" fill="#7cc45a"/>'};
   // data center
-  {const d=6;R(d+3,152,58,48,'#2a150d',' opacity=".15"');R(d,146,58,54,'#6b7684');R(d,146,58,3,'#4a5361');R(d+6,138,14,8,'#525c69');R(d+36,140,16,6,'#525c69');for(let q=0;q<3;q++){R(d+8+q*4,139,2,6,'#6b7684');R(d+38+q*5,141,2,4,'#6b7684')}
+  {const d=242;R(d+3,152,58,48,'#2a150d',' opacity=".15"');R(d,146,58,54,'#6b7684');R(d,146,58,3,'#4a5361');R(d+6,138,14,8,'#525c69');R(d+36,140,16,6,'#525c69');for(let q=0;q<3;q++){R(d+8+q*4,139,2,6,'#6b7684');R(d+38+q*5,141,2,4,'#6b7684')}
     for(let q=0;q<3;q++){const fx=d+11+q*18,fy=162;h+='<circle cx="'+fx+'" cy="'+fy+'" r="7.5" fill="#3a4350" stroke="#4a5361" stroke-width="1.5"/><g transform="translate('+fx+' '+fy+')"><g><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="'+(.8+q*.25)+'s" repeatCount="indefinite"/><rect x="-6" y="-1.2" width="12" height="2.4" rx="1" fill="#9aa8b8"/><rect x="-1.2" y="-6" width="2.4" height="12" rx="1" fill="#9aa8b8"/></g></g><circle cx="'+fx+'" cy="'+fy+'" r="1.6" fill="#d6dde3"/>'}
     R(d+4,174,50,10,'#2c3644');const LC=['#7ee0c3','#5fb0ff','#ffc857'];for(let q=0;q<12;q++)h+='<rect x="'+(d+6+q*4)+'" y="'+(177+(q%2)*3)+'" width="2" height="2" fill="'+LC[q%3]+'"><animate attributeName="opacity" values="1;.2;1" dur="'+(.9+(q%4)*.35)+'s" repeatCount="indefinite"/></rect>';
     R(d+22,188,14,12,'#2c3644');R(d+23,189,5,11,'#9fd3ec');R(d+30,189,5,11,'#9fd3ec');R(d+18,149,22,7,'#fffaf0',' stroke="#2a150d" stroke-width=".8"');h+='<text x="'+(d+29)+'" y="154.6" text-anchor="middle" font-size="5" font-weight="900" fill="#2a150d">DATA</text>'}
   // concert hall
-  {const c=142,w=76;R(c+4,138,w,62,'#2a150d',' opacity=".15"');R(c,132,w,68,'#f3e6d0');R(c+w-6,132,6,68,'#e0d0b4');h+='<path d="M'+(c-3)+' 134 Q'+(c+38)+' 100 '+(c+79)+' 134 Z" fill="#9e3a4a" stroke="#d9b45a" stroke-width="2"/>';R(c-3,132,w+6,4,'#d9b45a');
+  {const c=314,w=76;R(c+4,138,w,62,'#2a150d',' opacity=".15"');R(c,132,w,68,'#f3e6d0');R(c+w-6,132,6,68,'#e0d0b4');h+='<path d="M'+(c-3)+' 134 Q'+(c+38)+' 100 '+(c+79)+' 134 Z" fill="#9e3a4a" stroke="#d9b45a" stroke-width="2"/>';R(c-3,132,w+6,4,'#d9b45a');
     h+='<g fill="#d9b45a"><ellipse cx="'+(c+35)+'" cy="113" rx="4" ry="3" transform="rotate(-20 '+(c+35)+' 113)"/><rect x="'+(c+38)+'" y="98" width="1.8" height="15"/><path d="M'+(c+39.8)+' 98 q6 2 5 8 q-1 -4 -5 -4 z"/></g>';
     for(let q=0;q<4;q++){const x=c+7+q*17;h+='<path d="M'+x+' 166 v-14 a5.5 5.5 0 0 1 11 0 v14 z" fill="#ffd27a" stroke="#b08a4a" stroke-width="1.2"/>';R(x+5,146,1,20,'#b08a4a')}
     R(c+4,170,w-8,2,'#d6c4a4');h+='<path d="M'+(c+28)+' 200 v-16 a10 10 0 0 1 20 0 v16 z" fill="#7a2a36" stroke="#d9b45a" stroke-width="1.2"/>';R(c+37.5,186,1,14,'#d9b45a');R(c+20,197,36,3,'#e0d2b8');
     R(c+6,176,8,14,'#9e1f2e');R(c+62,176,8,14,'#9e1f2e');h+='<text x="'+(c+10)+'" y="185" text-anchor="middle" font-size="7" fill="#ffd27a">♪</text><text x="'+(c+66)+'" y="185" text-anchor="middle" font-size="7" fill="#ffd27a">♫</text>'}
-  for(const [tx,s] of [[136,.85],[68,.8]])tree(tx,200,s);
+  for(const [tx,s] of [[74,.75],[237,.8]])tree(tx,200,s);
   // park (east)
-  {const o=240;h+='<path d="M'+(136+o)+' 200 Q'+(180+o)+' 182 '+(222+o)+' 200 Z" fill="#8cc77a"/><path d="M'+(146+o)+' 200 Q'+(180+o)+' 190 '+(212+o)+' 200 Z" fill="#a6d18f"/>';
+  {const o=264;h+='<path d="M'+(136+o)+' 200 Q'+(180+o)+' 182 '+(222+o)+' 200 Z" fill="#8cc77a"/><path d="M'+(146+o)+' 200 Q'+(180+o)+' 190 '+(212+o)+' 200 Z" fill="#a6d18f"/>';
    h+='<ellipse cx="'+(180+o)+'" cy="196" rx="12" ry="3" fill="#7fc3e0" stroke="#c9d6e3" stroke-width="1.5"/><rect x="'+(179+o)+'" y="186" width="2" height="9" fill="#c9d6e3"/><path d="M'+(180+o)+' 186 q-5 2 -6 8 M'+(180+o)+' 186 q5 2 6 8" stroke="#bfe6f5" stroke-width="1" fill="none"/>';
    R(193+o,193,12,2,'#8a5a3a');R(194+o,195,1,4,'#5a3a2a');R(203+o,195,1,4,'#5a3a2a');R(193+o,190,12,1.5,'#8a5a3a');
-   for(const [tx,sc] of [[388,1],[402,1.2],[452,1.1],[466,.9]])tree(tx,200,sc)}
+   for(const [tx,sc] of [[412,1],[426,1.2],[476,1.1]])tree(tx,200,sc)}
   // Shannon lab
   {const bx=498,bw=104,bt=116;R(bx+4,bt+4,bw,200-bt,'#2a150d',' opacity=".15"');R(bx,bt,bw,200-bt,'#b8664a');R(bx+bw-8,bt,8,200-bt,'#9a523a');
    for(let yy=bt+6;yy<198;yy+=6)R(bx,yy,bw,.8,'#a35a40');
@@ -1090,11 +1090,11 @@ const MW=880;let MAPART=null;function mapArt(){if(MAPART)return MAPART;let h='';
    R(bx+40,182,24,18,'#5b4a40');R(bx+42,184,9,16,'#9fd3ec');R(bx+53,184,9,16,'#9fd3ec');h+='<path d="M'+(bx+36)+' 182 h32 l-3 -4 h-26 z" fill="#2f8f78"/>';
    for(const [tx,sc] of [[bx-6,.9],[bx+bw+6,.8]])tree(tx,200,sc)}
   // museum
-  {const o=296;R(o+2,152,62,48,'#efe8da');R(o+2,196,62,4,'#d6ccb8');h+='<path d="M'+(o-2)+' 154 L'+(o+33)+' 134 L'+(o+68)+' 154 Z" fill="#e8dfcc" stroke="#b8ab92" stroke-width="1.5"/><circle cx="'+(o+33)+'" cy="146" r="3" fill="#d9b45a"/>';R(o,152,66,4,'#d6ccb8');
+  {const o=164;R(o+2,152,62,48,'#efe8da');R(o+2,196,62,4,'#d6ccb8');h+='<path d="M'+(o-2)+' 154 L'+(o+33)+' 134 L'+(o+68)+' 154 Z" fill="#e8dfcc" stroke="#b8ab92" stroke-width="1.5"/><circle cx="'+(o+33)+'" cy="146" r="3" fill="#d9b45a"/>';R(o,152,66,4,'#d6ccb8');
   for(let c=0;c<5;c++){R(o+7+c*12,158,5,36,'#fbf8f0');R(o+10+c*12,158,2,36,'#ddd4c2');R(o+6+c*12,156,7,2,'#d6ccb8')}
   R(o+20,160,26,22,'#5f9a5a');R(o+22,162,22,18,'#3f6a7a');for(let q=0;q<6;q++)R(o+23+q*3.5,165+(q%3)*4,3,2,q%2?'#ffb3c7':'#8fd16e');R(o+24,184,18,10,'#5a3a2a')}
   // Anthropic tower
-  const ax=72,aw=56,at=72;R(ax+4,at+4,aw,200-at,'#2a150d',' opacity=".15"');R(ax,at,aw,200-at,'#efe3d0');R(ax+aw-8,at,8,200-at,'#d9c8ae');R(ax,at,aw,3,'#c9b89c');
+  const ax=10,aw=56,at=72;R(ax+4,at+4,aw,200-at,'#2a150d',' opacity=".15"');R(ax,at,aw,200-at,'#efe3d0');R(ax+aw-8,at,8,200-at,'#d9c8ae');R(ax,at,aw,3,'#c9b89c');
   for(let fl=0;fl<9;fl++){const yy=at+8+fl*12;R(ax,yy-3,aw,1,'#d6c6ac');for(let c=0;c<5;c++){R(ax+5+c*10,yy,7,7,'#8592a3');R(ax+6+c*10,yy+1,5,5,((fl*5+c)%4)?'#f6c98d':'#fff1c9');R(ax+6+c*10,yy+1,2,2,'#fffaf0',' opacity=".7"')}}
   R(ax+18,184,20,16,'#5b4a40');R(ax+20,186,7,14,'#9fd3ec');R(ax+29,186,7,14,'#9fd3ec');h+='<path d="M'+(ax+14)+' 184 h28 l-3 -5 h-22 z" fill="#d97757"/>';
   R(ax+11,175,34,8,'#fffaf0',' stroke="#2a150d" stroke-width=".8"');h+='<text x="'+(ax+28)+'" y="181.5" text-anchor="middle" font-size="6" font-weight="900" fill="#2a150d">Anthropic</text>';
@@ -1103,7 +1103,7 @@ const MW=880;let MAPART=null;function mapArt(){if(MAPART)return MAPART;let h='';
   for(let c=0;c<4;c++){R(cx0+4+c*11,ct+7,8,15,'#b08a4a');R(cx0+5+c*11,ct+8,6,13,'#ffd27a')}
   R(ax+aw/2-.5,28,1.5,18,'#5a5a6a');h+='<circle cx="'+(ax+aw/2+.25)+'" cy="28" r="2" fill="#ff5d73"/>';
   // OpenAI building
-  const ox=226,ow=72,ot=86;R(ox+4,ot+4,ow,200-ot,'#2a150d',' opacity=".15"');R(ox,ot,ow,200-ot,'url(#mglass)');
+  const ox=78,ow=72,ot=86;R(ox+4,ot+4,ow,200-ot,'#2a150d',' opacity=".15"');R(ox,ot,ow,200-ot,'url(#mglass)');
   for(let yy=ot+4;yy<180;yy+=9)R(ox,yy,ow,1,'#5f7b8c');for(let xx=ox+8;xx<ox+ow;xx+=9)R(xx,ot,1,180-ot,'#5f7b8c');
   for(let yy=ot+6;yy<178;yy+=9)for(let xx=ox+2;xx<ox+ow-2;xx+=9)if((xx*7+yy*3)%11<3)R(xx,yy,6,6,'#9fe3d0',' opacity=".75"');
   h+='<path d="M'+(ox+10)+' '+ot+' l14 0 l-30 60 l-0 -28 z" fill="#ffffff" opacity=".10"/><path d="M'+(ox+40)+' '+ot+' l8 0 l-40 80 l0 -16 z" fill="#ffffff" opacity=".08"/>';
@@ -1131,7 +1131,7 @@ const MW=880;let MAPART=null;function mapArt(){if(MAPART)return MAPART;let h='';
   // street
   R(0,200,MW,6,'#d8d2c8');R(0,205,MW,1,'#b8b0a4');R(0,206,MW,26,'#5b6270');for(let xx=6;xx<MW;xx+=24)R(xx,218,12,2,'#f2eee6');
   for(let q=0;q<5;q++)R(150+q*7,207,4,24,'#e8e4dc');
-  for(const lx of [222,372,476]){R(lx,184,1.5,16,'#4a4f5c');R(lx-3,182,7,2,'#4a4f5c');h+='<circle cx="'+(lx+.7)+'" cy="185" r="2" fill="#ffe3a3"/>'}
+  for(const lx of [158,306,397]){R(lx,184,1.5,16,'#4a4f5c');R(lx-3,182,7,2,'#4a4f5c');h+='<circle cx="'+(lx+.7)+'" cy="185" r="2" fill="#ffe3a3"/>'}
   const car=(cx,cy,col,dir)=>{R(cx,cy,22,7,col,' rx="2"');R(cx+(dir>0?7:3),cy-5,12,6,col,' rx="2"');R(cx+(dir>0?9:5),cy-4,4,4,'#cfe9f5');R(cx+(dir>0?14:10),cy-4,4,4,'#cfe9f5');h+='<circle cx="'+(cx+5)+'" cy="'+(cy+7)+'" r="2.6" fill="#22252c"/><circle cx="'+(cx+17)+'" cy="'+(cy+7)+'" r="2.6" fill="#22252c"/>';R(dir>0?cx+20:cx,cy+1,2,2,'#fff3a0')};
   car(28,210,'#d97757',1);car(250,220,'#7a8fb0',-1);car(440,210,'#ffc857',1);
   R(0,232,MW,18,'#7cc45a');R(0,232,MW,2,'#5aa84a');for(let xx=8;xx<MW;xx+=30)h+='<ellipse cx="'+xx+'" cy="240" rx="10" ry="6" fill="#4f9a3f"/><ellipse cx="'+(xx-2)+'" cy="238" rx="4" ry="2.5" fill="#8fd16e"/>';
