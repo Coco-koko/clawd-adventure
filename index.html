@@ -387,7 +387,7 @@ const LV=[
   mv(126,8,5);r(128,131,6,'o');
   g(135,163,10);r(136,138,9,'o');p(143,9,'h');p(147,1,'Q');p(151,9,'h');r(149,150,9,'o');p(155,1,'Z');r(157,158,9,'o');p(160,9,'G');
 }},
-{name:'Claude Monet 特展',line:'美術館正在辦 Claude Monet 特展！穿過畫廊，踩著荷葉跳過睡蓮池，再走過綠色的日本橋。',tip:'荷葉站上去會慢慢往下沉，別停太久。掉進池子會回到檢查點。',th:7,w:170,sign:'Claude Monet 特展',water:true,make(g,r,p,mv,ev){
+{name:'Claude Monet 特展',line:'美術館正在辦 Claude Monet 特展！穿過畫廊，踩著荷葉跳過睡蓮池，再走過綠色的日本橋。',tip:'荷葉站上去會慢慢往下沉。掉進池子也不怕，螃蟹會游泳！',th:7,w:170,sign:'Claude Monet 特展',water:true,make(g,r,p,mv,ev){
   g(0,26,10);p(2,9,'S');p(5,0,'s');r(6,9,9,'o');r(12,14,9,'B');r(12,14,8,'o');p(18,9,'b');r(20,22,7,'_');r(20,22,6,'o');
   p(28,9,'L');p(28,8,'o');p(32,9,'L');p(32,8,'o');p(36,9,'L');p(36,8,'o');p(40,9,'L');p(40,8,'o');p(44,9,'L');p(44,8,'o');
   r(30,31,6,'_');r(32,33,5,'_');r(34,41,4,'_');r(42,43,5,'_');r(44,45,6,'_');r(35,40,3,'o');p(38,1,'*');
@@ -443,7 +443,7 @@ const LV=[
   rt(139,6,3,3,-.6);p(139,8,'o');p(136,5,'o');p(142,5,'o');p(139,2,'o');
   g(143,171,10);r(145,147,9,'o');r(150,151,9,'^');r(150,151,7,'o');p(155,9,'b');r(158,160,7,'_');r(158,160,6,'o');p(162,4,'v');p(167,9,'G');
 }},
-{name:'Claude Lévi-Strauss 雨林',line:'人類學家 Claude Lévi-Strauss 年輕時走進亞馬遜雨林。這裡的老吊橋一踩就會塌，快步走過去！',tip:'木板晃一下就會掉，別停下來。過一會兒它會再長回來。',th:12,w:176,sign:'Claude Lévi-Strauss 雨林',water:true,make(g,r,p,mv,ev,fn,rt){
+{name:'Claude Lévi-Strauss 雨林',line:'人類學家 Claude Lévi-Strauss 年輕時走進亞馬遜雨林。這裡的老吊橋一踩就會塌，快步走過去！',tip:'木板晃一下就會掉，過一會兒會再長回來。掉進河裡就游到岸邊跳上去。',th:12,w:176,sign:'Claude Lévi-Strauss 雨林',water:true,make(g,r,p,mv,ev,fn,rt){
   g(0,18,8);p(2,7,'S');p(5,0,'s');r(6,8,7,'o');g(10,13,7);p(12,6,'b');r(14,16,5,'_');r(14,16,4,'o');
   r(19,24,8,'R');r(20,23,7,'o');
   g(25,40,8);p(27,7,'C');r(28,30,7,'o');g(32,35,7);p(34,6,'b');p(37,7,'j');r(36,38,2,'o');
@@ -677,13 +677,14 @@ function updPlayer(dt){
   else if(r){if(!P.ground&&vyIn>160){P.sq=Math.min(1,(vyIn-120)/300);dust(P.x+P.w/2,P.y+P.h,Math.round(4+P.sq*6));if(vyIn>260)beep(120,.06,'triangle',.05,80)}
     P.vy=0;P.ground=true;P.jumped=false;P.ride=typeof r==='object'?r:null}
   else{P.ground=false;P.ride=null;if(P.vy>=0&&ents.rots.length&&!P.flat)slideCatch(pf0)}
+  P.swim=false;if(P.ground)P.splash=0;else if(cur.water&&!P.slide&&P.y+P.h>152&&!tile(Math.floor((P.x+P.w/2)/T),ROWS-1)){P.swim=true;const d=P.y+P.h-(158+Math.sin(tt*3));if(P.vy>-150)P.vy+=(-GRAV-260*d-24*P.vy)*dt;else P.cut=true;if(Math.abs(P.vx)>62)P.vx=Math.sign(P.vx)*62;P.coy=.1;P.step+=dt*Math.abs(P.vx)/8;if(Math.abs(P.vx)>20&&Math.random()<dt*9)parts.push({x:P.x+P.w/2-Math.sign(P.vx)*10,y:150,vx:-P.vx*.3,vy:-25,life:.35,c:'#ffffff',s:1})}
   if(cur.th===9){if(P.ground&&!P.ride){const kx=Math.floor((P.x+P.w/2)/T),ky=Math.floor((P.y+P.h+1)/T);if(tile(kx,ky)===3){const id=kx+ky*1000;if(P.key!==id){P.key=id;playKey(kx,ky)}}else P.key=-1}else if(!P.ground)P.key=-1}
   if(P.ground&&Math.abs(P.vx)>5)P.step+=dt*Math.abs(P.vx)/10;
   if(ents.paint.length){for(const d of ents.paint)d.t-=dt;if(ents.paint[0].t<=0)ents.paint=ents.paint.filter(d=>d.t>0)}
   if(lvI===3&&P.ground&&!P.ride&&Math.abs(P.vx)>5&&egg()){ents.pT=(ents.pT||0)-dt;if(ents.pT<=0){ents.pT=.08;ents.paint.push({x:P.x+P.w/2+Math.random()*8-4,y:P.y+P.h,c:['#8fc3e8','#c7a2e6','#f4b6c2','#9fd8a8','#ffe08a'][Math.floor(Math.random()*5)],t:5,r:1.5+Math.random()*1.6});if(ents.paint.length>160)ents.paint.shift()}}
   if(lvI===7&&P.ride&&P.ride.rot&&egg()){ents.noteT-=dt;if(ents.noteT<=0){ents.noteT=1.1;pop(P.x+P.w/2,P.y-6,Math.random()<.5?'咻～':'好高！','#bfe6ff')}}
   if(lvI===4&&P.inWind&&egg()){ents.noteT-=dt;if(ents.noteT<=0){ents.noteT=.55;pop(P.x+P.w/2+(Math.random()*16-8),P.y-6,Math.random()<.5?'♪':'♫',['#9fe3d0','#bfe6ff','#ffe08a'][Math.floor(Math.random()*3)])}}
-  if(cur.water&&!P.splash&&!P.ride&&P.y+P.h>157&&!tile(Math.floor((P.x+P.w/2)/T),ROWS-1)){P.splash=1;const sx=P.x+P.w/2;for(let q=0;q<14;q++)parts.push({x:sx,y:150,vx:(Math.random()-.5)*90,vy:-60-Math.random()*90,life:.6,c:q%2?'#bfe6e0':'#ffffff',s:2});pop(sx,138,'撲通！','#9fe3f0');beep(240,.25,'triangle',.06,90)}
+  if(cur.water&&!P.splash&&!P.ride&&P.y+P.h>157&&!tile(Math.floor((P.x+P.w/2)/T),ROWS-1)){P.splash=1;const sx=P.x+P.w/2;for(let q=0;q<14;q++)parts.push({x:sx,y:150,vx:(Math.random()-.5)*90,vy:-60-Math.random()*90,life:.6,c:q%2?'#bfe6e0':'#ffffff',s:2});pop(sx,138,ents.swam?'撲通！':(ents.swam=1,'螃蟹會游泳～'),'#9fe3f0');beep(240,.25,'triangle',.06,90)}
   if(P.y>VH+24){fell();return}
   const cx=P.x+P.w/2;
   // squashed under an elevator
@@ -1008,8 +1009,8 @@ function drawClawd(){
   if(P.fade<=0)return;
   if(P.inv>0&&state==='play'&&Math.floor(P.inv*14)%2===0&&P.hurtT<=0)return;
   const flash=P.hurtT>.3&&Math.floor(P.hurtT*30)%2===0;
-  const air=!P.ground&&state!=='title'&&state!=='intro'&&state!=='map'&&state!=='ward'&&state!=='house'||(state==='goal')||(state==='dying');
-  let key='stand';if(air&&state!=='home')key='air';else if((P.ground||state==='home')&&Math.abs(P.vx)>5)key=Math.floor(P.step)%2?'walk1':'walk2';
+  const air=!P.ground&&!P.swim&&state!=='title'&&state!=='intro'&&state!=='map'&&state!=='ward'&&state!=='house'||(state==='goal')||(state==='dying');
+  let key='stand';if(air&&state!=='home')key='air';else if((P.ground||P.swim||state==='home')&&Math.abs(P.vx)>5)key=Math.floor(P.step)%2?'walk1':'walk2';
   const useS=!!(sctx&&sctx.getImageData);let sxs=1,sys=1;
   if(useS){if(P.sq>.25&&key!=='air')key='sq';else if(P.sq<-.25&&key==='air')key='st'}
   else if(P.sq>0){sxs=1+.32*P.sq;sys=1-.3*P.sq}else if(P.sq<0){sxs=1+.2*P.sq;sys=1-.28*P.sq}
