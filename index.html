@@ -429,7 +429,7 @@ const LV=[
   g(111,125,5);p(116,4,'b');r(118,121,4,'o');
   g(126,159,10);p(128,9,'C');r(133,135,9,'^');r(131,137,7,'0');r(132,136,6,'o');p(141,9,'b');r(144,147,9,'o');p(150,5,'v');p(155,9,'G');
 }},
-{name:'Claude Chappe 信號塔',line:'Claude Chappe 發明了用木臂打信號的信號塔。黃昏的山丘上，塔頂的信號臂正慢慢轉圈！',tip:'站上信號臂的木板，就能搭著它跨過山谷。',th:11,w:172,sign:'Claude Chappe 信號塔',make(g,r,p,mv,ev,fn,rt){
+{name:'Claude Chappe 信號塔',line:'Claude Chappe 發明了用木臂打信號的信號塔。黃昏的山丘上，塔頂的信號臂正慢慢轉圈！',tip:'站上信號臂的木板，就能搭著它跨過山谷。木臂還能當溜滑梯！',th:11,w:172,sign:'Claude Chappe 信號塔',make(g,r,p,mv,ev,fn,rt){
   g(0,18,10);p(2,9,'S');p(5,0,'s');r(6,8,9,'o');p(13,9,'b');r(15,17,7,'_');r(15,17,6,'o');
   rt(22,6,3,2,-.7);p(22,8,'o');p(19,5,'o');p(25,5,'o');p(22,2,'o');
   g(26,44,10);p(28,9,'C');r(31,33,9,'o');p(35,9,'b');r(37,40,7,'_');r(37,40,6,'o');p(42,4,'v');
@@ -509,7 +509,7 @@ function loadLevel(i){
   place(ents.start);camX=0;snapCam();tm=0;parts.length=0;pops.length=0;shake=0;
   renderTiles();$('stage').style.background=TH[cur.th].bgc;hud();
 }
-function place(pt){P.splash=0;P.x=pt.x-P.w/2;P.y=pt.y-P.h;P.vx=P.vy=0;P.ground=false;P.ride=null}
+function place(pt){P.splash=0;P.slide=null;P.rot=0;P.x=pt.x-P.w/2;P.y=pt.y-P.h;P.vx=P.vy=0;P.ground=false;P.ride=null}
 function snapCam(){camX=Math.max(0,Math.min(cur.w*T-VW,P.x+P.w/2-VW/2))}
 
 /* ---------- tile pre-render ---------- */
@@ -586,7 +586,7 @@ function moveY(o,dy){const pb=o.y+o.h;o.y+=dy;const x0=Math.floor(o.x/T),x1=Math
   return 0}
 const ov=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 
-function hurt(fx){if(save.god||P.inv>0||state!=='play')return;P.hearts--;P.inv=1.5;P.kb=.25;P.hurtT=.6;P.vy=-210;P.vx=(P.x+P.w/2<fx?-1:1)*130;P.ground=false;P.ride=null;shake=reduce?0:.3;
+function hurt(fx){if(save.god||P.inv>0||state!=='play')return;P.hearts--;P.inv=1.5;P.kb=.25;P.hurtT=.6;P.vy=-210;P.vx=(P.x+P.w/2<fx?-1:1)*130;P.ground=false;P.ride=null;if(P.slide){P.slide=null;P.rot=0}shake=reduce?0:.3;
   burst(P.x+P.w/2,P.y+P.h/2,'#ff5d73',12,80);beep(180,.25,'sawtooth',.07,60);hud();if(P.hearts<=0)die()}
 function die(){state='dying';seqT=0;P.vy=-260;P.vx=0;beep(330,.6,'sawtooth',.06,80);hud()}
 function respawn(){const pt=P.cp||ents.start;place(pt);P.flat=0;P.inv=1.5;snapCam();dust(pt.x,pt.y,8)}
@@ -638,12 +638,33 @@ function update(dt){
 function idle(dt){P.vy+=GRAV*dt;const r=moveY(P,P.vy*dt);if(r){P.vy=0}P.ground=!!r&&r!==-1;P.idle+=dt;
   if(P.idle>2.6){P.idle=0;P.face*=-1;if(P.ground){P.vy=-170;P.sq=-.5}}}
 
+function slideGeo(S){const R=S.R,m=S.m,dx=m.x+m.w/2-R.cx,dy=m.y+3-R.cy,L=Math.hypot(dx,dy)||1;return [dx/L,dy/L,L]}
+function slideCatch(pf){const fx=P.x+P.w/2,ft=P.y+P.h;
+  for(const R of ents.rots)for(const m of R.ms){const dx=m.x+m.w/2-R.cx,dy=m.y+3-R.cy;if(Math.abs(dx)<8||Math.abs(dy/dx)>2.4)continue;const k=(fx-R.cx)/dx;if(k<.08||k>.88)continue;
+    const yb=R.cy+dy*k-2;if(pf<=yb+5&&ft>=yb-1){const L=Math.hypot(dx,dy);P.slide={R,m,t:k*L,v:P.vx*dx/L};P.ride=null;P.jumped=false;P.sq=.4;beep(700,.35,'sine',.04,300);
+      if(!ents.slidePop){ents.slidePop=1;pop(fx,P.y-8,'咻～溜滑梯！','#ffe08a')}return true}}return false}
+function slideOff(S,ux,uy){P.slide=null;P.rot=0;P.vx=Math.max(-MAXV*1.6,Math.min(MAXV*1.6,S.v*ux));P.vy=S.v*uy;P.ground=false}
+function slideStep(dt,dir){const S=P.slide;let [ux,uy,L]=slideGeo(S);
+  if(state!=='play'||P.kb>0){slideOff(S,ux,uy);return false}
+  if(P.buf>0){slideOff(S,ux,uy);P.vy=-JV;P.buf=0;P.coy=0;P.jumped=true;P.cut=false;P.sq=-.7;dust(P.x+P.w/2,P.y+P.h,5);beep(380,.09,'square',.04,760);return false}
+  if(Math.abs(uy)>.93){slideOff(S,ux,uy);return false}
+  S.v+=(GRAV*.75*uy+dir*260*ux)*dt;S.v*=1-.35*dt;S.v=Math.max(-280,Math.min(280,S.v));S.t+=S.v*dt;
+  if(S.t<6){const o=S.R.ms.length===2?S.R.ms.find(q=>q!==S.m):null;if(o){S.m=o;S.t=12-S.t;S.v=-S.v;[ux,uy,L]=slideGeo(S)}else{slideOff(S,ux,uy);return false}}
+  if(S.t>L-14){const m=S.m;if(uy>0&&S.v>0){P.slide=null;P.rot=0;P.x=S.R.cx+ux*S.t-P.w/2;P.y=m.y-P.h;P.vy=0;P.vx=Math.max(-MAXV,Math.min(MAXV,S.v*ux));P.ground=true;P.ride=m;P.coy=.1;P.sq=.7;dust(P.x+P.w/2,P.y+P.h,6);beep(520,.08,'triangle',.05,880);return true}
+    slideOff(S,ux,uy);return false}
+  const ox=P.x,oy=P.y;P.x=S.R.cx+ux*S.t-P.w/2;P.y=S.R.cy+uy*S.t-1-P.h;
+  const x0=Math.floor(P.x/T),x1=Math.floor((P.x+P.w-.01)/T),y0=Math.floor(P.y/T),y1=Math.floor((P.y+P.h-.01)/T);
+  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(solid(tile(tx,ty))){P.x=ox;P.y=oy;slideOff(S,ux,uy);P.vx=0;return true}
+  P.vx=S.v*ux;P.vy=S.v*uy;P.ground=false;P.coy=.1;P.rot=Math.max(-.7,Math.min(.7,Math.atan(uy/ux)));if(Math.abs(S.v)>40)P.face=Math.sign(S.v*ux)||P.face;
+  if(Math.abs(S.v)>60&&Math.random()<dt*20)parts.push({x:P.x+P.w/2-Math.sign(S.v*ux)*8,y:P.y+P.h,vx:-S.v*ux*.2,vy:-20,life:.3,c:'#ffe08a',s:1});
+  return true}
 function updPlayer(dt){
   const dir=P.kb>0?0:(inp.r?1:0)-(inp.l?1:0);
   if(dir){if(P.face!==dir&&P.ground&&Math.abs(P.vx)>40)dust(P.x+P.w/2,P.y+P.h,3,-dir);P.face=dir;P.idle=0}else P.idle+=dt;
   if(P.kb<=0){if(dir){const a=P.ground?(Math.sign(P.vx)===-dir?1800:900):650,mx=P.flat?32:MAXV;P.vx+=dir*a*dt;if(Math.abs(P.vx)>mx)P.vx=Math.sign(P.vx)*mx}
     else{const f=(P.ground?1000:260)*dt;P.vx=Math.abs(P.vx)<=f?0:P.vx-Math.sign(P.vx)*f}}
   P.coy=P.ground?.1:P.coy-dt;P.buf-=dt;
+  if(P.slide&&slideStep(dt,dir))return;
   if(P.flat)P.buf=0;if(P.buf>0&&P.coy>0){P.vy=-JV;P.ground=false;P.ride=null;P.coy=0;P.buf=0;P.jumped=true;P.cut=false;P.sq=-.7;dust(P.x+P.w/2,P.y+P.h,5);beep(380,.09,'square',.04,760)}
   if(P.jumped&&!P.cut&&!inp.j&&P.vy<-60){P.vy*=.45;P.cut=true}
   P.vy=Math.min(FALLMAX,P.vy+GRAV*dt);
@@ -651,11 +672,11 @@ function updPlayer(dt){
    if(inW&&!P.inWind){P.ground=false;beep(300,.25,'triangle',.03,620);if(egg()){if(!ents.windPop){ents.windPop=1;pop(wx,P.y-8,'降噪耳機：好安靜～','#9fe3d0')}}else if(!ents.windPop){ents.windPop=1;pop(wx,P.y-8,'呼～飄起來了！','#bfe6ff')}}P.inWind=inW}
   if(P.ride){moveX(P,P.ride.dx);if(P.ride.dy)P.y+=P.ride.dy;}
   if(moveX(P,P.vx*dt))P.vx=0;
-  const vyIn=P.vy,r=moveY(P,P.vy*dt);
+  const pf0=P.y+P.h,vyIn=P.vy,r=moveY(P,P.vy*dt);
   if(r===-1){P.vy=0}
   else if(r){if(!P.ground&&vyIn>160){P.sq=Math.min(1,(vyIn-120)/300);dust(P.x+P.w/2,P.y+P.h,Math.round(4+P.sq*6));if(vyIn>260)beep(120,.06,'triangle',.05,80)}
     P.vy=0;P.ground=true;P.jumped=false;P.ride=typeof r==='object'?r:null}
-  else{P.ground=false;P.ride=null}
+  else{P.ground=false;P.ride=null;if(P.vy>=0&&ents.rots.length&&!P.flat)slideCatch(pf0)}
   if(cur.th===9){if(P.ground&&!P.ride){const kx=Math.floor((P.x+P.w/2)/T),ky=Math.floor((P.y+P.h+1)/T);if(tile(kx,ky)===3){const id=kx+ky*1000;if(P.key!==id){P.key=id;playKey(kx,ky)}}else P.key=-1}else if(!P.ground)P.key=-1}
   if(P.ground&&Math.abs(P.vx)>5)P.step+=dt*Math.abs(P.vx)/10;
   if(ents.paint.length){for(const d of ents.paint)d.t-=dt;if(ents.paint[0].t<=0)ents.paint=ents.paint.filter(d=>d.t>0)}
@@ -1375,7 +1396,7 @@ function homeTap(ev){const c=$('hCv'),r=c.getBoundingClientRect();if(!r.width)re
 
 
 /* ---------- 簡繁切換 ---------- */
-const S2={"險":"险","記":"记","櫥":"橱","愛":"爱","開":"开","換":"换","簡":"简","體":"体","螢":"萤","暫":"暂","辦":"办","電":"电","過":"过","樓":"楼","頂":"顶","務":"务","潛":"潜","進":"进","術":"术","館":"馆","著":"着","風":"风","飛":"飞","資":"资","後":"后","樂":"乐","廳":"厅","鍵":"键","彈":"弹","無":"无","敵":"敌","關":"关","機":"机","動":"动","躍":"跃","腦":"脑","裝":"装","預":"预","覽":"览","時":"时","撿":"捡","會":"会","來":"来","買":"买","臉":"脸","點":"点","讓":"让","圖":"图","條":"条","發":"发","標":"标","題":"题","繼":"继","續":"续","這":"这","間":"间","別":"别","擔":"担","從":"从","檢":"检","還":"还","實":"实","驗":"验","號":"号","對":"对","紅":"红","領":"领","結":"结","員":"员","證":"证","圍":"围","畫":"画","貝":"贝","鏡":"镜","揮":"挥","蟲":"虫","帶":"带","竄":"窜","隻":"只","幫":"帮","個":"个","給":"给","終":"终","現":"现","偽":"伪","門":"门","離":"离","閃":"闪","爍":"烁","監":"监","視":"视","葉":"叶","蓮":"莲","綠":"绿","橋":"桥","裡":"里","響":"响","熱":"热","飄":"飘","櫃":"柜","氣":"气","邊":"边","聲":"声","訊":"讯","論":"论","塊":"块","輪":"轮","變":"变","黃":"黄","轉":"转","腳":"脚","靜":"静","撲":"扑","壓":"压","燙":"烫","沒":"没","檔":"档","顆":"颗","鎖":"锁","嗶":"哔","闆":"板","駕":"驾","備":"备","專":"专","業":"业","靈":"灵","啟":"启","場":"场","錢":"钱","處":"处","厲":"厉","戰":"战","脫":"脱","掛":"挂","鐘":"钟","圓":"圆","燈":"灯","書":"书","鋼":"钢","讀":"读","澆":"浇","囉":"啰","長":"长","擺":"摆","兩":"两","種":"种","狀":"状","態":"态","訪":"访","衝":"冲","類":"类","學":"学","輕":"轻","亞":"亚","馬":"马","遜":"逊","兒":"儿","穩":"稳","橫":"横","遠":"远"};
+const S2={"險":"险","當":"当","記":"记","櫥":"橱","愛":"爱","開":"开","換":"换","簡":"简","體":"体","螢":"萤","暫":"暂","辦":"办","電":"电","過":"过","樓":"楼","頂":"顶","務":"务","潛":"潜","進":"进","術":"术","館":"馆","著":"着","風":"风","飛":"飞","資":"资","後":"后","樂":"乐","廳":"厅","鍵":"键","彈":"弹","無":"无","敵":"敌","關":"关","機":"机","動":"动","躍":"跃","腦":"脑","裝":"装","預":"预","覽":"览","時":"时","撿":"捡","會":"会","來":"来","買":"买","臉":"脸","點":"点","讓":"让","圖":"图","條":"条","發":"发","標":"标","題":"题","繼":"继","續":"续","這":"这","間":"间","別":"别","擔":"担","從":"从","檢":"检","還":"还","實":"实","驗":"验","號":"号","對":"对","紅":"红","領":"领","結":"结","員":"员","證":"证","圍":"围","畫":"画","貝":"贝","鏡":"镜","揮":"挥","蟲":"虫","帶":"带","竄":"窜","隻":"只","幫":"帮","個":"个","給":"给","終":"终","現":"现","偽":"伪","門":"门","離":"离","閃":"闪","爍":"烁","監":"监","視":"视","葉":"叶","蓮":"莲","綠":"绿","橋":"桥","裡":"里","響":"响","熱":"热","飄":"飘","櫃":"柜","氣":"气","邊":"边","聲":"声","訊":"讯","論":"论","塊":"块","輪":"轮","變":"变","黃":"黄","轉":"转","腳":"脚","靜":"静","撲":"扑","壓":"压","燙":"烫","沒":"没","檔":"档","顆":"颗","鎖":"锁","嗶":"哔","闆":"板","駕":"驾","備":"备","專":"专","業":"业","靈":"灵","啟":"启","場":"场","錢":"钱","處":"处","厲":"厉","戰":"战","脫":"脱","掛":"挂","鐘":"钟","圓":"圆","燈":"灯","書":"书","鋼":"钢","讀":"读","澆":"浇","囉":"啰","長":"长","擺":"摆","兩":"两","種":"种","狀":"状","態":"态","訪":"访","衝":"冲","類":"类","學":"学","輕":"轻","亞":"亚","馬":"马","遜":"逊","兒":"儿","穩":"稳","橫":"横","遠":"远"};
 const ZP=[['全螢幕','全屏'],['螢幕','屏幕'],['伺服器','服务器'],['雷射','激光'],['位元','比特'],['資訊','信息'],['牠','它']];
 function zh(t){if(save.lang!=='sc'||!t)return t;for(const [a,b] of ZP)if(t.indexOf(a)>=0)t=t.split(a).join(b);let o='';for(const c of t)o+=S2[c]||c;return o}
 const ZT=new WeakMap(),ZA=new WeakMap();
