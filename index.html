@@ -122,7 +122,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       <p>Clawd 的大冒險！從 Anthropic 大樓出發，一路拜訪好多位叫 Claude 的名人。</p>
       <button class="go" id="bStart">開始冒險</button>
       <button class="ghost" id="bGod" aria-pressed="false">無敵模式：關</button>
-      <p class="hint">手機：左右鍵移動，橘色鍵跳躍<br>電腦：← → 移動，空白鍵或 ↑ 跳</p>
+      <p class="hint">手機：左右鍵移動，橘色鍵跳躍<br>電腦：← → 移動，空白鍵或 ↑ 跳，Q／E 斜跳</p>
     </div></div>
 
     <div class="ov hide" id="ovWard"><div class="card wardcard">
@@ -594,8 +594,8 @@ function playKey(kx,ky){const idx=Math.max(0,(9-ky)+(kx%4)),semi=12*Math.floor(i
 function fanfare(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.13,'square',.05),i*95))}
 
 /* ---------- input ---------- */
-const inp={l:false,r:false,j:false};let kL=false,kR=false,kJ=false,tL=false,tR=false,tJ=false;
-function syncInput(){const j=kJ||tJ;if(j&&!inp.j&&P)P.buf=.13;inp.l=kL||tL;inp.r=kR||tR;inp.j=j}
+const inp={l:false,r:false,j:false};let kL=false,kR=false,kJ=false,tL=false,tR=false,tJ=false,cL=false,cR=false;/* cL/cR: Q/E, one key = jump + left/right, for one-finger play */
+function syncInput(){const j=kJ||tJ||cL||cR;if(j&&!inp.j&&P)P.buf=.13;inp.l=kL||tL||cL;inp.r=kR||tR||cR;inp.j=j}
 const ptrs=new Map();const BTN=[['l',$('bL')],['r',$('bR')],['j',$('bJ')]];
 function recompute(){let l=false,r=false,j=false;
   for(const pt of ptrs.values())for(const [k,el] of BTN){const b=el.getBoundingClientRect(),m=14;if(pt.x>=b.left-m&&pt.x<=b.right+m&&pt.y>=b.top-m&&pt.y<=b.bottom+m){if(k==='l')l=true;else if(k==='r')r=true;else j=true}}
@@ -611,11 +611,14 @@ addEventListener('keydown',e=>{const k=e.key;
   else if(k===' '||k==='ArrowUp'||k==='w'||k==='W'||k==='z'||k==='Z'){
     if(state==='intro'){go();e.preventDefault();return}
     kJ=true;audio();e.preventDefault()}
+  else if(k==='q'||k==='Q'||k==='e'||k==='E'){
+    if(state==='intro'){go();e.preventDefault();return}
+    if(k==='q'||k==='Q')cL=true;else cR=true;audio();e.preventDefault()}
   else if(k==='p'||k==='P'||k==='Escape'){if(state==='play')pause();else if(state==='pause')resume();e.preventDefault()}
   else if(k==='Enter'&&document.activeElement.tagName!=='BUTTON'){if(state==='title')mapScreen(nextLv());else if(state==='intro')go();else if(state==='clear')next()}
   syncInput()});
-addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')kL=false;if(k==='ArrowRight'||k==='d'||k==='D')kR=false;if(k===' '||k==='ArrowUp'||k==='w'||k==='W'||k==='z'||k==='Z')kJ=false;syncInput()});
-function clearInput(){kL=kR=kJ=tL=tR=tJ=false;ptrs.clear();for(const [,el] of BTN)el.classList.remove('on');syncInput()}
+addEventListener('keyup',e=>{const k=e.key;if(k==='ArrowLeft'||k==='a'||k==='A')kL=false;if(k==='ArrowRight'||k==='d'||k==='D')kR=false;if(k===' '||k==='ArrowUp'||k==='w'||k==='W'||k==='z'||k==='Z')kJ=false;if(k==='q'||k==='Q')cL=false;if(k==='e'||k==='E')cR=false;syncInput()});
+function clearInput(){kL=kR=kJ=tL=tR=tJ=cL=cR=false;ptrs.clear();for(const [,el] of BTN)el.classList.remove('on');syncInput()}
 addEventListener('blur',()=>{clearInput();pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();pause()}});
 
