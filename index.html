@@ -327,7 +327,7 @@ const SPR={
   stand:[...HEAD,"..X.X..X.X..","..X.X..X.X.."],
   walk1:[...HEAD,"..X.X..X.X..","..X......X.."],
   walk2:[...HEAD,"..X.X..X.X..","....X..X...."],
-  air:["X.XXXXXXXX.X","X.XXXXXXXX.X","XXXXXXXXXXXX","XXXXXXXXXXXX","..XXXXXXXX..","..XXXXXXXX..","..X.X..X.X..","............"],
+  air:["XXXXXXXXXXXX","XXXXXXXXXXXX","..XXXXXXXX..","..XXXXXXXX..","..XXXXXXXX..","..XXXXXXXX..","..X.X..X.X..","............"],
   face:["..XXXXXXXX..","..XEXXXXEX..","XXXXXXXXXXXX","XXXXXXXXXXXX","..XXXXXXXX..","..XXXXXXXX..","..X.X..X.X..","..X.X..X.X.."],
   tok:["...Y...","..YGY..",".YGWGY.","YGWWWGY",".YGWGY.","..YGY..","...Y..."],
   star:["....O....","...OGO...","...OGO...","OOOGWGOOO",".OGWWWGO.","..OGGGO..",".OGO.OGO.",".OO...OO.","O.......O"],
@@ -345,7 +345,7 @@ IMG.heartOff=mk(SPR.heart,PAL.g);
 /* 1x pixel sprites: 2x blocks, then 1-pixel shading and outline */
 const SPR2={
   sq:["..XXXXXXXXXX..","..XXXXXXXXXX..","XXXXXXXXXXXXXX","XXXXXXXXXXXXXX","..XXXXXXXXXX..","..XXXXXXXXXX..","..X.X....X.X.."],
-  st:["X.XXXXXXXX.X","X.XXXXXXXX.X","X.XXXXXXXX.X","XXXXXXXXXXXX","XXXXXXXXXXXX","..XXXXXXXX..","..XXXXXXXX..","..X.X..X.X..","..X.X..X.X.."]};
+  st:["XXXXXXXXXXXX","XXXXXXXXXXXX","..XXXXXXXX..","..XXXXXXXX..","..XXXXXXXX..","..XXXXXXXX..","..XXXXXXXX..","..X.X..X.X..","..X.X..X.X.."]};
 function hexRGB(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function shadeC(c,f){return c.map(v=>Math.max(0,Math.min(255,Math.round(f>0?v+(255-v)*f:v*(1+f)))))}
 function px(rows,S,o,opt){opt=opt||{};const w0=rows[0].length*S,h0=rows.length*S,W=opt.w||w0,H=h0,fl=opt.flat||'',no=opt.noOut||'';
